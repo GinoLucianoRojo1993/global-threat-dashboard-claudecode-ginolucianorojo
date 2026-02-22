@@ -24,3 +24,65 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* ── Threat Browser styles ──────────────────────────────── */
+.threat-input::placeholder {
+  color: rgba(0, 255, 65, 0.25);
+}
+
+/* ── Threat Browser animations ─────────────────────────── */
+@keyframes glitch {
+  0%, 88%, 100% {
+    text-shadow: 3px 0 rgba(230,0,0,.65), -3px 0 rgba(0,229,255,.65);
+    transform: translate(0) skewX(0deg);
+  }
+  89% {
+    text-shadow: -6px 0 rgba(230,0,0,1), 6px 0 rgba(0,229,255,1);
+    transform: translate(3px,0) skewX(-4deg);
+  }
+  90% {
+    text-shadow: 6px 0 rgba(230,0,0,1), -6px 0 rgba(0,229,255,1);
+    transform: translate(-3px,0) skewX(2deg);
+  }
+  91% {
+    text-shadow: 3px 0 rgba(230,0,0,.65), -3px 0 rgba(0,229,255,.65);
+    transform: translate(0);
+  }
+}
+
+@keyframes scan-line {
+  0%   { top: -5%; }
+  100% { top: 105%; }
+}
+
+@keyframes neon-pulse {
+  0%,100% { box-shadow: 0 0 6px #00ff41, 0 0 14px #00ff41, 0 0 26px rgba(0,255,65,.4); }
+  50%     { box-shadow: 0 0 3px #00ff41, 0 0 8px  #00ff41, 0 0 16px rgba(0,255,65,.25); }
+}
+
+@keyframes neon-pulse-red {
+  0%,100% { box-shadow: 0 0 6px #e60000, 0 0 14px #e60000, 0 0 26px rgba(230,0,0,.4); }
+  50%     { box-shadow: 0 0 3px #e60000, 0 0 8px  #e60000, 0 0 16px rgba(230,0,0,.25); }
+}
+
+@keyframes cursor-blink {
+  0%,49% { opacity: 1; }
+  50%,100% { opacity: 0; }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes flicker {
+  0%,96%,100% { opacity: 1; }
+  97% { opacity: .4; }
+  98% { opacity: 1; }
+  99% { opacity: .6; }
+}
+
+@keyframes rotate-slow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}

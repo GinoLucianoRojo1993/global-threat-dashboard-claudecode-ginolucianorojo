@@ -63,6 +63,24 @@ export default async function Home() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 py-8">
 
+        {/* Nav */}
+        <nav className="flex gap-3 mb-4 text-xs font-mono">
+          <span className="text-green-600 uppercase tracking-widest">[ MODULES ]</span>
+          <a
+            href="/"
+            className="text-green-400 border-b border-green-500 uppercase tracking-widest"
+          >
+            DASHBOARD
+          </a>
+          <span className="text-green-800">/</span>
+          <a
+            href="/threat-search"
+            className="text-green-600 hover:text-green-400 uppercase tracking-widest transition-colors"
+          >
+            THREAT BROWSER
+          </a>
+        </nav>
+
         {/* Header */}
         <header className="mb-8 border-b border-green-500/30 pb-6">
           <div className="flex items-center gap-3 mb-2">
