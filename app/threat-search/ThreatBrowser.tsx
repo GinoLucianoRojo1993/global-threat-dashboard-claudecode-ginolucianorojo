@@ -625,6 +625,12 @@ export default function ThreatBrowser() {
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<ThreatSearchResponse | null>(null);
   const [lastQuery, setLastQuery] = useState("");
+  /**
+   * A09 – Security Logging and Monitoring
+   * Surfaces error state to the user instead of silently swallowing failures.
+   * Distinguishes rate-limit (429), bad input (400), and network errors.
+   */
+  const [searchError, setSearchError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   async function runSearch() {
@@ -632,14 +638,31 @@ export default function ThreatBrowser() {
     if (!q) return;
     setLoading(true);
     setLastQuery(q);
+    setSearchError(null);
     try {
       const res = await fetch(`/api/threat-search?q=${encodeURIComponent(q)}`);
+
+      // Surface HTTP-level errors explicitly (rate-limit, bad input, etc.)
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        const msg =
+          res.status === 429
+            ? "RATE LIMIT EXCEEDED — wait 60 seconds before searching again."
+            : res.status === 400
+            ? `INVALID QUERY — ${(body as { error?: string }).error ?? "check your input."}`
+            : `REQUEST FAILED — HTTP ${res.status}`;
+        setSearchError(msg);
+        return;
+      }
+
       const data: ThreatSearchResponse = await res.json();
       setResults(data);
       // Auto-switch to WEB INTEL so users immediately see internet results
       setActiveTab("web");
-    } catch {
-      setResults({ malware: [], iocs: [], wiki: [], ddg: null });
+    } catch (err) {
+      // A09: log to console for observability; show user-friendly message
+      console.error("[ThreatBrowser] search error:", err);
+      setSearchError("NETWORK ERROR — could not reach threat intelligence APIs.");
     } finally {
       setLoading(false);
     }
@@ -792,6 +815,20 @@ export default function ThreatBrowser() {
               ? `> ${results.malware.length} MALWARE SIGNATURES · ${results.iocs.length} IOCs · ${results.wiki.length} WEB ARTICLES — "${lastQuery}"`
               : '> ENTER APT GROUP NAME, MALWARE FAMILY, OR INDICATOR — PRESS [ENTER] OR [SCAN]'}
           </p>
+
+          {/* A09 – Visible error banner instead of silent failure */}
+          {searchError && (
+            <div
+              className="mt-2 px-3 py-2 rounded text-xs font-mono"
+              style={{
+                background: "rgba(230,0,0,.08)",
+                border: "1px solid rgba(230,0,0,.4)",
+                color: "#e60000",
+              }}
+            >
+              ⚠ {searchError}
+            </div>
+          )}
         </div>
 
         {/* ── tabs ────────────────────────────────── */}
